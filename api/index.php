@@ -6,6 +6,7 @@ $routes = [
     '/login.php'   => '/public/login.php',
     '/logout.php'  => '/public/logout.php',
     '/pos.php'     => '/public/pos.php',
+    '/menu.php'    => '/public/menu.php',
     '/struk.php'   => '/public/struk.php',
     '/laporan.php' => '/public/laporan.php',
 ];
