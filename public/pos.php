@@ -14,7 +14,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $uang_diterima = filter_var($_POST['uang_diterima'], FILTER_VALIDATE_FLOAT);
         $items         =$_POST['qty'] ?? [];
 
-        if ($metode_bayar === 'Tunai' && ($uang_diterima === false \vert{}\vert{}$uang_diterima < 0)) {
+        if ($metode_bayar === 'Tunai' && ($uang_diterima === false || $uang_diterima < 0)) {
             throw new Exception("Nominal uang yang dimasukkan tidak valid.");
         }
 
