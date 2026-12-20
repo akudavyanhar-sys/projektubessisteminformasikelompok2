@@ -14,7 +14,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $uang_diterima = filter_var($_POST['uang_diterima'], FILTER_VALIDATE_FLOAT);
         $items         =$_POST['qty'] ?? [];
 
-        if ($metode_bayar === 'Tunai' && ($uang_diterima === false || $uang_diterima < 0)) {
+        if ($metode_bayar === 'Tunai' && ($uang_diterima === false \vert{}\vert{}$uang_diterima < 0)) {
             throw new Exception("Nominal uang yang dimasukkan tidak valid.");
         }
 
@@ -84,76 +84,3 @@ $icons = ['Mie Ayam' => '🍜', 'Bakso' => '🍲', 'Minuman' => '🥤', 'Topping
 <body class="bg-stone-100 min-h-screen text-stone-800">
     <!-- Navbar -->
     <header class="bg-white border-b border-stone-200 sticky top-0 z-10 shadow-sm">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
-            <div class="flex items-center gap-3">
-                <span class="text-2xl">🍜</span>
-                <div>
-                    <h1 class="font-bold text-stone-900 leading-tight">DPR Sempurna</h1>
-                    <p class="text-xs text-stone-500">Halo, <?= htmlspecialchars($_SESSION['user']['nama']) ?> · <span class="uppercase font-semibold text-orange-600"><?= htmlspecialchars($_SESSION['user']['role']) ?></span></p>
-                </div>
-            </div>
-            <nav class="flex items-center gap-2 sm:gap-3 text-sm font-medium">
-                <?php if ($_SESSION['user']['role'] === 'admin'): ?>
-                    <a href="menu.php" class="px-3 py-1.5 rounded-lg bg-orange-50 text-orange-700 hover:bg-orange-100 transition">🍲 Kelola Menu</a>
-                <?php endif; ?>
-                <a href="laporan.php" class="px-3 py-1.5 rounded-lg bg-amber-50 text-amber-700 hover:bg-amber-100 transition">📊 Laporan</a>
-                <a href="logout.php" class="px-3 py-1.5 rounded-lg bg-stone-100 text-stone-600 hover:bg-red-50 hover:text-red-600 transition">Keluar</a>
-            </nav>
-        </div>
-    </header>
-
-    <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6">
-        <?php if ($pesan): ?>
-            <div class="mb-5 p-4 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm font-medium flex items-center gap-2">
-                <span>⚠️</span>
-                <span><?= htmlspecialchars($pesan) ?></span>
-            </div>
-        <?php endif; ?>
-
-        <form method="POST" class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
-            <!-- Daftar Menu -->
-            <div class="lg:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <?php foreach ($menus as$m): ?>
-                    <div class="bg-white rounded-2xl p-4 border border-stone-200 shadow-sm hover:border-orange-300 transition flex flex-col justify-between gap-4">
-                        <div class="flex items-start justify-between gap-3">
-                            <div class="flex items-center gap-3">
-                                <div class="w-12 h-12 rounded-xl bg-orange-50 flex items-center justify-center text-2xl shrink-0">
-                                    <?= $icons[$m['kategori']] ?? '🍽️' ?>
-                                </div>
-                                <div>
-                                    <span class="text-[11px] font-semibold uppercase tracking-wider text-orange-600"><?= htmlspecialchars($m['kategori']) ?></span>
-                                    <h3 class="font-semibold text-stone-900 leading-snug"><?= htmlspecialchars($m['nama_menu']) ?></h3>
-                                    <p class="text-sm font-bold text-stone-700 mt-0.5">Rp <?= number_format($m['harga'], 0, ',', '.') ?></p>
-                                </div>
-                            </div>
-                            <span class="text-xs px-2 py-1 rounded-full font-medium shrink-0 <?= $m['stok'] > 10 ? 'bg-emerald-50 text-emerald-700' : ($m['stok'] > 0 ? 'bg-amber-50 text-amber-700' : 'bg-red-50 text-red-700') ?>">
-                                Stok: <?= $m['stok'] ?>
-                            </span>
-                        </div>
-
-                        <div class="flex items-center justify-between pt-3 border-t border-stone-100">
-                            <span class="text-xs text-stone-500">Jumlah Pesan</span>
-                            <div class="flex items-center gap-2">
-                                <button type="button" onclick="ubahQty(<?= $m['id'] ?>, -1)"
-                                    class="w-8 h-8 rounded-lg bg-stone-100 hover:bg-stone-200 font-bold text-stone-700 transition">−</button>
-                                <input type="number" id="qty-<?= $m['id'] ?>" name="qty[<?= $m['id'] ?>]"
-                                    data-harga="<?= $m['harga'] ?>" data-nama="<?= htmlspecialchars($m['nama_menu']) ?>"
-                                    min="0" max="<?= $m['stok'] ?>" value="0" oninput="hitungTotal()"
-                                    class="w-14 h-8 text-center rounded-lg border border-stone-300 font-semibold text-sm focus:outline-none focus:ring-2 focus:ring-orange-500">
-                                <button type="button" onclick="ubahQty(<?= $m['id'] ?>, 1)"
-                                    class="w-8 h-8 rounded-lg bg-orange-100 hover:bg-orange-200 font-bold text-orange-700 transition">+</button>
-                            </div>
-                        </div>
-                    </div>
-                <?php endforeach; ?>
-            </div>
-
-            <!-- Panel Pembayaran -->
-            <div class="bg-white rounded-2xl p-5 border border-stone-200 shadow-sm lg:sticky lg:top-24 space-y-4">
-                <h2 class="text-lg font-bold text-stone-900 border-b border-stone-100 pb-3">Ringkasan Pesanan</h2>
-
-                <div id="list-keranjang" class="text-sm text-stone-500 space-y-2 max-h-48 overflow-y-auto">
-                    <p class="italic text-stone-400">Belum ada menu dipilih.</p>
-                </div>
-
-                <div class="border-t border-dashed border-stone-300 pt-3 flex justify-between items-
